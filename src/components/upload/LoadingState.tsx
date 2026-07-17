@@ -37,7 +37,7 @@ export function LoadingState({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="mx-auto flex w-full max-w-xl flex-col gap-6 rounded-3xl border border-white/10 bg-white/60 p-8 shadow-xl backdrop-blur-md dark:bg-white/5"
+      className="mx-auto flex w-full max-w-xl flex-col gap-6 rounded-3xl border border-border/60 bg-card/70 p-8 shadow-xl backdrop-blur-md"
     >
       <div className="space-y-2 text-center">
         <motion.p

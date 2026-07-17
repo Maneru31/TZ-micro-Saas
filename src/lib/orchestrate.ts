@@ -101,6 +101,14 @@ export async function sendChatMessage(question: string): Promise<void> {
         .getState()
         .updateAssistantMessage(assistantMessage.id, accumulated);
     }
+    if (!accumulated.trim()) {
+      useDataStore
+        .getState()
+        .updateAssistantMessage(
+          assistantMessage.id,
+          "Не получилось получить ответ — попробуйте задать вопрос ещё раз.",
+        );
+    }
   } catch (error) {
     useDataStore
       .getState()

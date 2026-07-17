@@ -60,7 +60,7 @@ function ChartTooltip({
 
 export function ChartCard({ chart }: { chart: ChartSpec }) {
   return (
-    <Card className="border-white/20 bg-white/60 shadow-lg backdrop-blur-md dark:border-white/10 dark:bg-white/5">
+    <Card className="border-border/60 bg-card/70 shadow-lg backdrop-blur-md">
       <CardHeader>
         <CardTitle className="text-base font-medium">{chart.title}</CardTitle>
       </CardHeader>

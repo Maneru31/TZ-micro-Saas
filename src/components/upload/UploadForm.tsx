@@ -49,7 +49,7 @@ export function UploadForm() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="mx-auto w-full max-w-xl rounded-3xl border border-white/20 bg-white/60 p-8 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-white/5"
+      className="mx-auto w-full max-w-xl rounded-3xl border border-border/60 bg-card/70 p-8 shadow-xl backdrop-blur-md"
     >
       <div className="mb-6 space-y-2 text-center">
         <div className="mx-auto flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">

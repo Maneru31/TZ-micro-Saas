@@ -31,7 +31,7 @@ export function ChatPanel() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.15, ease: "easeOut" }}
-      className="flex flex-col overflow-hidden rounded-3xl border border-white/20 bg-white/60 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-white/5"
+      className="flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card/70 shadow-xl backdrop-blur-md"
     >
       <div className="flex items-center gap-2 border-b border-border/50 px-6 py-4">
         <MessageCircle className="size-4 text-primary" />

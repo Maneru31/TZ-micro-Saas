@@ -16,7 +16,7 @@ export function HeroNarrative() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="relative overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-br from-primary/10 via-white/60 to-white/40 p-8 shadow-xl backdrop-blur-md dark:border-white/10 dark:from-primary/15 dark:via-white/5 dark:to-white/0 sm:p-10"
+      className="relative overflow-hidden rounded-3xl border border-border/60 bg-gradient-to-br from-primary/10 via-card/70 to-card/40 p-8 shadow-xl backdrop-blur-md sm:p-10"
     >
       <div className="mb-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-sm font-medium text-primary">
