@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Наратив — AI-дашборд для ваших данных
 
-## Getting Started
+Микро-SaaS, который берёт «сырые» данные (CSV/Excel или просто текст) и превращает их
+в AI-наративный дашборд: главный инсайт одним абзацем, 2-3 графика и чат с данными.
 
-First, run the development server:
+Тестовое задание: [TZ.txt](TZ.txt). План и трекер прогресса: [PLAN.md](PLAN.md).
+
+## Стек
+
+- **Next.js 16 (App Router, Turbopack) + TypeScript**
+- **Tailwind CSS v4 + shadcn/ui** (стиль `base-nova`, на Base UI) — glassmorphism-карточки
+- **Framer Motion** — микро-взаимодействия и переходы между состояниями
+- **Recharts** — bar/pie/line-графики, палитра и mark-спеки подобраны по методике `dataviz`
+  (валидировано на цветовую слепоту скриптом `validate_palette.js`)
+- **papaparse** (CSV) и **xlsx/SheetJS** (Excel) — парсинг файлов на клиенте
+- **Vercel AI SDK** (`ai` + `@ai-sdk/openai-compatible`) — вызовы модели через
+  OpenAI-совместимый шлюз (см. «AI-провайдер» ниже)
+- **zustand** — состояние сессии на клиенте (без БД и без бэкенда для хранения)
+- Без авторизации — сервис открывается и работает сразу (по ТЗ)
+
+## Как запустить
 
 ```bash
+npm install
+cp .env.example .env.local   # и вписать свой AI_API_KEY
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Другие команды: `npm run build`, `npm run start`, `npm run lint`, `npx tsc --noEmit`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## AI-провайдер и переменные окружения
 
-## Learn More
+Модель вызывается через OpenAI-совместимый эндпоинт (`/v1/chat/completions`), а не
+напрямую через Anthropic API — так проще подключить любой прокси/шлюз с доступом к
+Claude. Настройки в `.env.local`:
 
-To learn more about Next.js, take a look at the following resources:
+```
+AI_API_KEY=              # обязательный
+# AI_BASE_URL=https://api.agentplatform.ru/v1   (по умолчанию, можно не указывать)
+# AI_MODEL_ID=anthropic/claude-haiku-4.5        (по умолчанию, можно не указывать)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Чтобы переключиться на другой шлюз или модель — поменяйте `AI_BASE_URL`/`AI_MODEL_ID`,
+код менять не нужно (см. `src/lib/ai/client.ts`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Архитектура
 
-## Deploy on Vercel
+Один экран (`/`) со стейт-машиной `idle → parsing → analyzing → ready | error`
+(состояние — в zustand, `src/store/dataStore.ts`), без отдельного роута для дашборда.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Ключевое решение — числа на графиках никогда не генерирует LLM.** Пайплайн:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Клиент парсит CSV/Excel/текст (`src/lib/parsing.ts`) и определяет типы колонок
+   (число / дата / категория / текст).
+2. Детерминированно (без ИИ) считаются кандидаты на графики — value-counts по
+   категориям, суммы по числовым колонкам, тайм-серии по датам (`src/lib/aggregations.ts`).
+3. Собирается компактный контекст для LLM: схема + статистики + выборка строк, а не
+   весь датасет (`src/lib/context.ts`) — экономит токены и не тащит лишнее в промпт.
+4. `/api/analyze` просит LLM написать нарратив/инсайты и **выбрать** 2-3 лучших
+   кандидата по их `id` + тип графика — сами числа берутся из уже посчитанных
+   агрегаций, а не из ответа модели.
+5. `/api/chat` стримит ответ, отвечая строго по переданному контексту; если ответа в
+   данных нет — модель обязана честно сказать об этом, а не придумывать.
+
+Подробности и обоснование решений — в [PLAN.md](PLAN.md) (архитектура, риски, чек-лист
+по фазам).
+
+## Известное ограничение
+
+Для неструктурированного текста (без таблицы) графики не строятся — вместо того чтобы
+просить LLM «придумать» цифры для визуализации, дашборд честно показывает, что для
+графиков нужны структурированные данные (CSV/Excel). Это осознанное решение против
+галлюцинаций, а не недоделанная фича.
